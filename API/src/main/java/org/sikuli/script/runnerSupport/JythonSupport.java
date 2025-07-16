@@ -17,17 +17,28 @@ import org.sikuli.script.ImagePath;
 import org.sikuli.script.SikulixForJython;
 import org.sikuli.script.support.RunTime;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
+import java.io.OutputStream;
 import java.io.PrintStream;
+import java.io.UncheckedIOException;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Base64;
+import java.util.zip.Deflater;
 import java.util.Date;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+
+import javax.imageio.ImageIO;
+
+import org.sikuli.script.runners.ErrorHandlingSingleton;
+
+import org.sikuli.script.Screen;
 
 public class JythonSupport implements IRunnerSupport {
 
@@ -902,6 +913,15 @@ public class JythonSupport implements IRunnerSupport {
         mFile = pFile.matcher(err);
         errorTrace = findErrorSourceWalkTrace(mFile, filename);
         if (errorTrace.length() > 0) {
+          ErrorHandlingSingleton.setStackTrace(errorTrace.replaceAll("\r*\n*", ""));
+          final ByteArrayOutputStream os = new ByteArrayOutputStream();
+          try (final OutputStream b64os = Base64.getEncoder().wrap(os)) {
+              ImageIO.write(new Screen().capture().getImage(), "gif", b64os);
+          } catch (final IOException ioe) {
+              Debug.error("Error writing screenshot: %s", ioe.getMessage());
+              throw new UncheckedIOException(ioe);
+          }
+          ErrorHandlingSingleton.setScreenshotBase64String(os.toString());
           Debug.error("--- Traceback --- error source first\n" + "line: module ( function ) statement \n" + errorTrace
                   + "[error] --- Traceback --- end --------------");
         }

@@ -521,8 +521,10 @@ public class ServerRunner extends AbstractScriptRunner {
 
       //TODO int retval = Runner.run(fScript.toString(), args);
       int retval = Runner.run(fScript.toString(), args, null);
-                  
-      rMessage = "runScript: returned: " + retval;
+
+      rMessage = "runScript: returned: " + retval + "|" + ErrorHandlingSingleton.getStackTrace() + "|" + ErrorHandlingSingleton.getScreenshotBase64String();
+      ErrorHandlingSingleton.setScreenshotBase64String("N/A");
+      ErrorHandlingSingleton.setStackTrace("N/A");
            
       if (retval < 0) {         
         rStatus = rStatusServiceNotAvail;
